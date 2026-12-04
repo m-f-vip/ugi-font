@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UGI Font · 标题字 text-mask</title>
+<link rel="stylesheet" href="/ui/style.css?v=20261203a">
+<link rel="icon" href="/ui/logo.jpg">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="/ui/logo.jpg" alt="UGI" class="logo">
+    <div class="brand-txt">
+      <b id="brandName">UGI Font</b>
+      <span>标题字 text-mask</span>
+    </div>
+  </div>
+
+  <div class="header-key" title="粘贴 Key 后回车或点应用；与参数页授权 Key 同步">
+    <span class="hk-label">KEY</span>
+    <input class="hk-input" id="headerKey" autocomplete="off" spellcheck="false"
+           placeholder="粘贴 Key（ugk_… / ufree-…）">
+    <button class="hk-btn" id="btnHeaderKey" type="button">应用</button>
+  </div>
+
+  <div class="pills">
+    <span class="pill dim" id="pillFonts">可用字体总数：…</span>
+    <span class="pill dim" id="pillTime">剩余时间：…</span>
+    <span class="pill dim" id="pillQuota">可用次数：…</span>
+  </div>
+</header>
+
+<nav class="tabbar" id="mainNav">
+  <button class="tab on" data-page="work">工作台</button>
+  <button class="tab" data-page="param">参数</button>
+  <button class="tab" data-page="api">API 说明</button>
+  <button class="tab" data-page="admin" id="tabAdmin" hidden>超级后台</button>
+</nav>
+
+<div class="upgrade-tip" id="upgradeTip" hidden>
+  <span id="upgradeText">…</span>
+  <button class="up-btn" id="btnUpgrade">注册领免费卡</button>
+</div>
+
+<main>
+
+  <!-- ==================== 主 page · 工作台 ==================== -->
+  <div class="page on" id="pageWork">
+
+    <!-- 上半：字库池 ‖ 当前选择字体（等高并列，高度固定，不随列表多少变化） -->
+    <div class="workgrid" id="listBand">
+
+      <!-- 字库池：单一，无本地 / 云切换 -->
+      <section class="card pool">
+        <div class="card-body">
+          <!-- 字库池控制区 -->
+          <div class="poolbar">
+            <span class="seg on" id="channelSeg"><span class="seg-btn on">字库池</span></span>
+            <input class="input" id="poolSearch" placeholder="字体名 / 家族 / tag，空格分词">
+            <span class="tag" id="poolCount">—</span>
+          </div>
+          <div class="row tight pooltools">
+            <button class="btn ghost sm" id="btnExpandAll">展开全部</button>
+            <button class="btn ghost sm" id="btnCollapseAll">收起全部</button>
+            <button class="btn ghost sm" id="btnReloadFonts" title="重新拉取云端字库清单：服务器新上线的字体会出现在字库池，已勾选的选择不受影响">刷新字库</button>
+            <span class="grow"></span>
+            <button class="btn ghost sm" id="btnTagPickClear" hidden title="退出 tag 结果视图，回到完整字库池（已勾选的字体保留）">清除 tag 筛选</button>
+            <button class="btn ghost sm" id="btnClearSel">清空勾选</button>
+            <button class="btn ghost sm" id="btnSelectAll">全选结果</button>
+          </div>
+          <div class="list" id="poolList"><div class="empty">正在读取字库…</div></div>
+        </div>
+        <div class="card-foot">
+          <span class="muted" id="selHint">未勾选</span>
+          <span class="grow"></span>
+          <span class="muted addhint" title="手动加入权限最高：可加入与 tag 无关的字体，按 tag 勾选 / 光标切行 / 换策略都不会移除，且没有数量上限">先「按 tag 勾选」再加入</span>
+          <button class="btn ghost sm" id="btnTagPick" title="按当前 tag 做矢量搜索，把命中的字体勾选到左侧列表（不改动当前选择字体）">按 tag 勾选</button>
+          <button class="btn" id="btnAddWork" title="把勾选字体手动加入「当前选择字体」。手动加入权限最高：可加入与 tag 无关的字体，后续按 tag 勾选 / 切行 / 换策略都不会移除，且没有数量上限">加入 →</button>
+        </div>
+      </section>
+
+      <!-- 当前选择字体 -->
+      <section class="card wf">
+        <div class="card-head">
+          <h2>当前选择字体 <span class="wf-sub">已选择 <b id="wfCount">0</b> 字体</span></h2>
+        </div>
+        <div class="card-body">
+          <div class="list" id="wfList"><div class="empty">还没有选字体：左侧勾选后点「加入 →」（手动加入权限最高）</div></div>
+          <div class="row tight">
+            <button class="btn ghost sm" id="btnClearWork">清空</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 拖拽条：调整上面两张卡的高度 -->
+    <div class="splitter" id="bandSplit" title="拖动调整字库池 / 当前选择字体的高度"><i></i></div>
+
+    <!-- 文本 ‖ 智能 tag（等高并列） -->
+    <div class="textband" id="textBand">
+
+      <!-- 文本池 -->
+      <section class="card textcard">
+        <div class="card-head">
+          <h2>文本池</h2>
+          <span class="tag" id="lineCount">—</span>
+        </div>
+        <div class="card-body">
+          <label class="tlabel" for="text">
+            <span>文本池 · 每行一组备用，<b>单行文本 ≤ 50 字</b>；生成时只出当前文本行</span>
+            <span class="grow"></span>
+            <span class="leninfo" id="lenInfo">当前文本行 0 / 50 字</span>
+          </label>
+          <textarea id="text" spellcheck="false" placeholder="每行一组备用，单行文本最多 50 字；生成时只出当前文本行（下方「当前文本行」）"></textarea>
+          <div class="row nowrap">
+            <span class="muted">当前文本行 <b>t</b></span>
+            <input class="input curline" id="curLine" spellcheck="false"
+                   placeholder="点上方文本池任一行即可切换当前文本行；改这里会同步改文本框">
+          </div>
+        </div>
+        <div class="card-foot">
+          <button class="btn primary lg" id="btnRender" title="只输出「当前文本行」× 字体策略给出的字体序列">生成 text-mask</button>
+          <button class="btn" id="btnPause" disabled>中断</button>
+          <button class="btn" id="btnStop" disabled>结束</button>
+          <span class="grow"></span>
+          <span class="muted" id="jobHint">—</span>
+        </div>
+      </section>
+
+      <!-- 智能 tag -->
+      <section class="card tagcard">
+        <div class="card-head">
+          <h2>智能 tag</h2>
+          <span class="grow"></span>
+          <button class="btn ghost sm" id="btnAutoTag">重新识别</button>
+        </div>
+        <div class="card-body">
+          <label class="tagfield">
+            <span>当前 tag</span>
+            <input class="input" id="smartTag" placeholder="空格分隔；光标切行 / 改当前文本行时自动同步">
+          </label>
+          <div class="muted taghint">空格分隔多个 tag，任一命中即入选（OR），命中越多排序越前；点下方标签直接填入。</div>
+          <div class="pickline">
+            <span class="muted">tag 快捷标签</span>
+            <div class="chips pooltags" id="poolTags"></div>
+          </div>
+          <div class="chips" id="tagPresets"></div>
+
+          <!-- 字体策略：从「参数」Tab 移入智能 tag 面板底部 -->
+          <div class="subpanel fontmode-sub" id="fontModePanel">
+            <div class="subpanel-head">
+              <h3>字体策略</h3>
+              <span class="tag" id="fontModeLabel">智能tag</span>
+            </div>
+            <div class="subpanel-body">
+              <div class="seg wrap" id="fontModeSeg">
+                <button class="seg-btn on" data-mode="smart_tag">智能tag</button>
+                <button class="seg-btn" data-mode="random">随机</button>
+                <button class="seg-btn" data-mode="specified">指定</button>
+              </div>
+              <div class="muted" id="modeHint">按文本语义匹配 tag，从字库池自动挑字。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 进度与结果 -->
+    <section class="card run">
+      <div class="card-head">
+        <h2>生成与结果</h2>
+        <span class="tag" id="stateTag">空闲</span>
+        <span class="grow"></span>
+        <button class="btn ghost sm" id="btnOpenOut">打开输出目录</button>
+        <button class="btn primary sm" id="btnSave">保存设置</button>
+      </div>
+      <div class="card-body">
+        <div class="bar"><i id="bar"></i></div>
+        <div class="row"><span class="muted" id="stateText">—</span></div>
+        <div class="replace-tip" id="replaceTip" hidden>
+          <div class="rt-head">
+            <b id="replaceTitle">缺字 / 不可用字体</b>
+            <span class="grow"></span>
+            <button class="btn ghost sm" id="btnReplaceAll">全部替换</button>
+            <button class="btn ghost sm" id="btnReplaceClose">收起</button>
+          </div>
+          <div class="rt-body" id="replaceList"></div>
+          <div class="rt-foot">按「当前 tag」在授权白名单里排序；点字体即替换，替换后自动保存。</div>
+        </div>
+        <div class="tabbar" id="runTabs">
+          <button class="tab on" data-rtab="result">输出结果 <span class="pill dim" id="tabResultCount">0</span></button>
+          <button class="tab" data-rtab="log">运行日志</button>
+        </div>
+        <div class="rtab" data-rtab-pane="result">
+          <div class="result-grid">
+            <div class="result-left">
+              <div class="result-head"><span>输出结果</span><span class="grow"></span><span class="muted" id="resultCount"></span></div>
+              <div class="results" id="results"></div>
+            </div>
+            <div class="result-right">
+              <div class="preview-api">
+                <div class="pa-col">
+                  <div class="preview" id="previewBox">
+                    <img id="previewImg" alt="" hidden>
+                    <div class="preview-empty" id="previewEmpty">点左侧结果图预览</div>
+                  </div>
+                  <div class="preview-meta" id="previewMeta"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rtab" data-rtab-pane="log" hidden>
+          <div class="result-head"><span>运行日志</span><span class="grow"></span>
+            <button class="btn ghost sm" id="btnClearLogs" title="清空当前日志显示（不影响服务器）">清空</button>
+            <button class="btn ghost sm" id="btnCopyLogs" title="复制全部运行日志">复制</button></div>
+          <div class="logs" id="logs"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 主 page · 参数 ==================== -->
+  <div class="page" id="pageParam">
+
+    <section class="card">
+      <div class="card-head">
+        <h2>参数设置</h2>
+      </div>
+      <div class="card-body">
+        <div class="pane on" id="paneParam">
+          <div class="fields">
+            <label class="field"><span>字号 <b>s</b></span>
+              <input class="input num" id="fontSize" type="number" min="24" max="1200" step="2"></label>
+            <label class="field"><span>mask 留边 px</span>
+              <input class="input num" id="maskMargin" type="number" min="0" max="16" step="1"></label>
+            <label class="field"><span>字距 px <em class="keynote">默认 0 px</em></span>
+              <input class="input num" id="charGap" type="number" min="0" max="60" step="1" value="0" placeholder="0"></label>
+            <label class="field"><span>输出格式 <b>o</b></span>
+                <select class="input" id="apiOutput">
+                  <option value="file">png · 直接回图</option>
+                  <option value="b64">b64 · base64 回图</option>
+                </select>
+            </label>
+          </div>
+          <label class="check wide"><input type="checkbox" id="opticalFit"><span>光学校正：按字面率微调字号，同字号下视觉大小一致</span></label>
+          <div class="row"><span class="muted" id="paramHint">字距默认 0 px；汉字和英文、标点混用会有bug，建议保持 0；输出为 1bit-PNG；mask 按墨迹自动裁边。</span></div>
+
+          <!-- 输出目录：原「目录」子 tab 已合并进「参数设置」 -->
+          <label class="field wide"><span>输出目录</span>
+            <div class="pathrow">
+              <input class="input" id="outputDir">
+              <button class="btn ghost sm" id="btnOpenOut2">打开</button>
+            </div>
+          </label>
+          <div class="row"><span class="muted" id="dirState">字库池走 UGI-API 云通道；仅输出目录可配置。</span></div>
+        </div>
+
+        <!-- API 设置：与参数设置同页，放在最下面 -->
+        <div class="pane on" id="paneApi">
+          <div class="sec-title">API 设置</div>
+          <div class="fields">
+            <label class="field wide"><span>base url <em class="keynote">可编辑下拉：点右侧 ▾ 展开全部候选；打开页面自动探测并选中可用的那个</em></span>
+              <div class="pathrow">
+                <div class="combo" id="baseCombo">
+                  <input class="input" id="apiBaseUrls" autocomplete="off" spellcheck="false" placeholder="http://z-w.vip/api">
+                  <button class="combo-btn" type="button" title="展开全部候选">▾</button>
+                  <div class="combo-pop" hidden></div>
+                </div>
+                <button class="btn ghost sm" id="btnProbeBase" title="并发探测全部入口，选中可用且最快的一个">探测</button>
+              </div>
+            </label>
+            <div class="row"><span class="muted" id="baseState">尚未探测</span></div>
+            <label class="field wide"><span>ugi api url <em class="keynote">由 base url 自动推导，可手动改</em></span>
+              <input class="input" id="apiEndpoint" placeholder="http://z-w.vip/api/ugi"></label>
+            <label class="field"><span>超时 秒</span>
+              <input class="input num" id="apiTimeout" type="number" min="5" max="180" step="5"></label>
+            <label class="field wide">
+              <span>授权 Key <em class="keynote">可编辑下拉：手打新 Key，或从历史里选回；改 / 删都会同步刷新白名单与字库池</em></span>
+              <div class="pathrow">
+                <div class="combo" id="keyCombo">
+                  <input class="input" id="apiKey" autocomplete="off" spellcheck="false"
+                         placeholder="ugk_… / ufree-… 留空表示匿名免费额度">
+                  <button class="combo-btn" type="button" title="展开历史 Key">▾</button>
+                  <div class="combo-pop" hidden></div>
+                </div>
+                <button class="btn ghost sm" id="btnClearKey" title="清除当前 Key，重置白名单并重新领取免费身份">清除</button>
+              </div>
+            </label>
+            <div class="row"><span class="muted" id="keyState">免费卡仅限个人学习评估、不可商用；商用请到 http://z-w.vip 按字体数目 / 包月开通，禁止转售、分发、嵌入、训练。</span></div>
+            <label class="check wide"><input type="checkbox" id="debugApi"><span>debug 模式：输出 生成mask时实际调用的 API 命令</span></label>
+            <label class="field wide"><span>ugi 演示站 <em class="keynote">可编辑下拉：点 ▾ 展开全部候选；打开页面自动探测并选中可用的那个</em></span>
+              <div class="pathrow">
+                <div class="combo" id="standardCombo">
+                  <input class="input" id="apiStandard" autocomplete="off" spellcheck="false" placeholder="http://z-w.vip">
+                  <button class="combo-btn" type="button" title="展开全部候选">▾</button>
+                  <div class="combo-pop" hidden></div>
+                </div>
+                <button class="btn ghost sm" id="btnProbeStandard" title="并发探测所有演示站，选中可用的那个">探测</button>
+                <a class="btn ghost sm" id="linkStandard" href="http://z-w.vip" target="_blank" rel="noreferrer noopener">打开</a>
+              </div>
+            </label>
+            <div class="row"><span class="muted" id="standardState">尚未探测</span></div>
+          </div>
+          <div class="row">
+            <button class="btn ghost sm" id="btnProbe">测试云接口</button>
+            <button class="btn ghost sm" id="btnNewUser" title="领一套新人账号并自动设为当前 Key，同时重下白名单、重建字库池">生成新人 id</button>
+            <button class="btn ghost sm" id="btnFactoryReset" title="恢复出厂模式：清除测试账号 / Key / 白名单，回到免费版初始状态（会先备份）">初始化</button>
+            <span class="muted" id="probeInfo">渲「中华大字库」，只测连通、不写文件</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 主 page · API 说明 ==================== -->
+  <div class="page" id="pageApi">
+    <section class="card">
+      <div class="card-head">
+        <h2>API 说明</h2>
+        <div class="row tight" style="margin-left:auto">
+          <button class="btn ghost sm" id="btnReloadApis">重新读取</button>
+          <button class="btn primary sm" id="btnSelftest">集成测试</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row"><span class="muted" id="apiBaseInfo">当前入口：…</span></div>
+        <div class="table-wrap">
+          <table class="table" id="apiTable">
+            <thead>
+              <tr><th style="width:120px">名称</th><th style="width:74px">方法</th>
+                  <th style="width:190px">路径</th><th style="width:34%">参数</th><th>说明</th></tr>
+            </thead>
+            <tbody><tr><td colspan="5" class="muted">读取中…</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="sec-title">集成测试</div>
+        <div class="row"><span class="muted" id="testHint">点「集成测试」依次验证：入口探活 → 白名单 → 额度 → 渲染 1 字（会真实扣 1 次额度）。</span></div>
+        <div class="table-wrap">
+          <table class="table" id="testTable">
+            <thead>
+              <tr><th style="width:150px">步骤</th><th style="width:70px">结果</th>
+                  <th style="width:80px">耗时</th><th>详情</th></tr>
+            </thead>
+            <tbody><tr><td colspan="4" class="muted">尚未运行</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== 超级后台（隐藏页 · 地址后加 #admin） ==================== -->
+  <div class="page" id="pageAdmin">
+    <section class="card">
+      <div class="card-head">
+        <h2>超级后台</h2>
+        <span class="tag">内部调试</span>
+        <span class="grow"></span>
+        <span class="muted" id="adminBase">—</span>
+      </div>
+      <div class="card-body">
+        <div class="row"><span class="muted">隐含 api 只在本页出现：工作台 / 参数 / API 说明都不显示任何入口。打开方式——本机地址后加 <b>#admin</b>，或连点左上角 logo 5 次。</span></div>
+        <div class="seg wrap" id="adminSeg">
+          <button class="seg-btn on" data-admin="newid">新人 ID 套装</button>
+          <button class="seg-btn" data-admin="hidden">隐含 api</button>
+          <button class="seg-btn" data-admin="check">API Check</button>
+        </div>
+
+        <div class="pane on" id="paneNewId">
+          <div class="row">
+            <button class="btn primary sm" id="btnNewId">领取新人套装（@command:newid）</button>
+            <button class="btn sm" id="btnNewIdApply" disabled>写入当前身份</button>
+            <button class="btn ghost sm" id="btnCopyId" disabled>复制套装</button>
+            <span class="grow"></span>
+            <span class="muted" id="newIdHint">服务端自动创建：测试账号 + 密码 + 免费版测试 Key</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="newIdTable">
+              <thead><tr><th style="width:150px">字段</th><th>值</th></tr></thead>
+              <tbody><tr><td colspan="2" class="muted">尚未领取</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane" id="paneHidden">
+          <div class="row"><span class="muted">「测试」会真实调用一次服务端接口；newid 会消耗服务端的新人套装配额（按 IP 限流）。</span></div>
+          <div class="admin-apis" id="hiddenApis"></div>
+          <label class="field wide"><span>接口返回 <em class="keynote">原样 JSON</em></span>
+            <textarea class="api-text" id="hiddenResp" readonly spellcheck="false" placeholder="点上方「测试」查看返回"></textarea>
+          </label>
+        </div>
+
+        <div class="pane" id="paneCheck">
+          <div class="row">
+            <button class="btn primary sm" id="btnCheckAll">全部验证</button>
+            <button class="btn ghost sm" id="btnReloadCheck">重新读取</button>
+            <span class="grow"></span>
+            <span class="muted" id="checkSummary">读取中…</span>
+          </div>
+          <div class="row"><span class="muted">表格列出全部云端 API、本机 API、Skill 命令与配置参数。每行「验证」按钮会<strong>真实执行</strong>该命令；「全部验证」逐条真实执行（有副作用/耗时项跳过，可点单行验证）。日志框显示每条的<strong>完整 API + 命令 + 参数 + 返回</strong>（Key 已打码）。</span></div>
+          <div class="table-wrap">
+            <table class="table" id="checkTable">
+              <thead>
+                <tr><th style="width:90px">分组</th><th style="width:120px">名称</th>
+                    <th style="width:60px">方法</th><th style="width:200px">路径 / 命令</th>
+                    <th>参数</th><th style="width:96px">验证</th><th style="width:56px">操作</th></tr>
+              </thead>
+              <tbody><tr><td colspan="7" class="muted">读取中…</td></tr></tbody>
+            </table>
+          </div>
+          <label class="field wide" style="margin-top:10px"><span>验证日志 <em class="keynote">完整 API + 命令 + 参数 + 返回</em></span>
+            <textarea class="api-text" id="checkLog" readonly spellcheck="false" style="min-height:240px" placeholder="点「全部验证」或每行的「验证」后，每条的完整 API、命令、参数与返回会显示在这里"></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>素材与白名单</h2></div>
+      <div class="card-body"><div class="admin-assets" id="adminAssets"></div></div>
+    </section>
+  </div>
+
+</main>
+
+<div class="lightbox" id="lightbox">
+  <div class="lb-inner">
+    <img id="lbImg" alt="">
+    <div class="lb-info" id="lbInfo"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/ui/app.js"></script>
+</body>
+</html>
