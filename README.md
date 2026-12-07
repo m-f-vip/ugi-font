@@ -7,6 +7,7 @@ tasks:
 ## UGI = usdt-AGI
 - slogan口号：UGI，会搞钱的AGI
 - ps:$usdt，是数字币，稳定币的代表。
+- UGI-QQ群：389568453
 ![](./rc/发疯流量cor.png)
 ##
 ![](./rc/u26qmoney.jpg)
@@ -82,7 +83,9 @@ https://mp.weixin.qq.com/s/kPDMobxLDGe1ISFVm7OdEQ
 -   UGI核心是（个性化）情绪流量+100%汉字无乱笔+商用版权免责，不是单纯的汉字图像生成。
 ![](./rc/ugi_cmf010.png)
 
-
+- UGI-QQ群：389568453
+![](./rc/qq-ugi.jpg)
+##
 # ugi-font系列免费skll，行业细分版
 - 参见skill目录下载，手动安装
 -
